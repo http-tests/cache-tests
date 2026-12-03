@@ -32,9 +32,9 @@ mkdir -p ${TS_LOG_DIR}
 chmod -R 755 ${TS_LOG_DIR}
 chown -R ${TS_USER}:${TS_USER} ${TS_LOG_DIR}
 
-# Create cache dir
-mkdir -p ${TS_CACHE_DIR}
-chown -R ${TS_USER}:${TS_USER} ${TS_CACHE_DIR}
+# Create runtime and cache dirs
+mkdir -p ${TS_RUN_DIR} ${TS_CACHE_DIR}
+chown -R ${TS_USER}:${TS_USER} ${TS_RUN_DIR} ${TS_CACHE_DIR}
 
 
 # varnish

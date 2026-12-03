@@ -1,0 +1,7 @@
+ip_allow:
+  - apply: in
+    ip_addrs:
+      - 0/0
+      - ::/0
+    action: allow
+    methods: ALL

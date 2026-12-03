@@ -1,3 +1,33 @@
+# trafficserver build
+
+# Ubuntu packages an older Traffic Server release line, so build the latest
+# stable release from source.
+FROM --platform=linux/amd64 ubuntu:rolling AS trafficserver-build
+
+ARG TS_VERSION=10.2.1
+ARG TS_SHA512=dbb532fa5714540524853ddeb709871de3f7ab5b363b13fbb16ccb23863fd379e691f3689bb7279aaff6dd5250bf5bfe9a37fc7c748276d57485104414919822
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential cmake ninja-build pkg-config ca-certificates curl bzip2 python3 \
+    libssl-dev libpcre2-dev zlib1g-dev libhwloc-dev libcap-dev libbrotli-dev liblzma-dev libncurses-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL -o /tmp/ts.tar.bz2 https://downloads.apache.org/trafficserver/trafficserver-${TS_VERSION}.tar.bz2 \
+    && echo "${TS_SHA512}  /tmp/ts.tar.bz2" | sha512sum -c - \
+    && mkdir /tmp/ts && tar xjf /tmp/ts.tar.bz2 -C /tmp/ts --strip-components=1 \
+    && cmake -S /tmp/ts -B /tmp/ts/build -G Ninja \
+       -DCMAKE_BUILD_TYPE=Release \
+       -DBUILD_TESTING=OFF \
+       -DCMAKE_INSTALL_PREFIX=/usr/local \
+       -DCMAKE_INSTALL_SYSCONFDIR=/etc/trafficserver \
+       -DCMAKE_INSTALL_RUNSTATEDIR=/var/run/trafficserver \
+       -DCMAKE_INSTALL_LOGDIR=/var/log/trafficserver \
+       -DCMAKE_INSTALL_CACHEDIR=/var/cache/trafficserver \
+    && cmake --build /tmp/ts/build \
+    && DESTDIR=/out cmake --install /tmp/ts/build
+
+
 FROM --platform=linux/amd64 ubuntu:rolling
 LABEL maintainer="Mark Nottingham <mnot@mnot.net>"
 
@@ -9,7 +39,7 @@ RUN apt-get update \
     nodejs npm git openssh-client telnet \
     squid \
     nginx \
-    trafficserver \
+    libssl3t64 libpcre2-8-0 zlib1g libhwloc15 libcap2 libbrotli1 liblzma5 libncursesw6 \
     apache2 \
     varnish \
     golang \
@@ -37,11 +67,17 @@ EXPOSE 8002
 
 # trafficserver
 
-COPY trafficserver/ip_allow.config /etc/trafficserver/ip_allow.config
-COPY trafficserver/records.config /etc/trafficserver/records.config
-COPY trafficserver/remap.config /etc/trafficserver/remap.config
+COPY --from=trafficserver-build /out/usr/local/ /usr/local/
+COPY --from=trafficserver-build /out/etc/trafficserver/ /etc/trafficserver/
+RUN ldconfig && useradd --system --no-create-home --shell /usr/sbin/nologin trafficserver
 
-ENV TS_CACHE_DIR=/var/run/trafficserver
+COPY trafficserver/ip_allow.yaml /etc/trafficserver/ip_allow.yaml
+COPY trafficserver/records.yaml /etc/trafficserver/records.yaml
+COPY trafficserver/remap.config /etc/trafficserver/remap.config
+COPY trafficserver/storage.config /etc/trafficserver/storage.config
+
+ENV TS_RUN_DIR=/var/run/trafficserver
+ENV TS_CACHE_DIR=/var/cache/trafficserver
 ENV TS_LOG_DIR=/var/log/trafficserver
 ENV TS_USER=trafficserver
 EXPOSE 8003
