@@ -1,3 +1,8 @@
+# Ubuntu packages an older Traffic Server release line, so take the latest
+# stable release from the Traffic Server image.
+FROM --platform=linux/amd64 trafficserver/trafficserver:10.2.1 AS trafficserver
+
+
 FROM --platform=linux/amd64 ubuntu:rolling
 LABEL maintainer="Mark Nottingham <mnot@mnot.net>"
 
@@ -9,7 +14,7 @@ RUN apt-get update \
     nodejs npm git openssh-client telnet \
     squid \
     nginx \
-    trafficserver \
+    libssl3t64 libpcre2-8-0 zlib1g libhwloc15 libcap2 liblzma5 libjemalloc2 libzstd1 libudev1 \
     apache2 \
     varnish \
     golang \
@@ -37,13 +42,11 @@ EXPOSE 8002
 
 # trafficserver
 
-COPY trafficserver/ip_allow.config /etc/trafficserver/ip_allow.config
-COPY trafficserver/records.config /etc/trafficserver/records.config
-COPY trafficserver/remap.config /etc/trafficserver/remap.config
-
-ENV TS_CACHE_DIR=/var/run/trafficserver
-ENV TS_LOG_DIR=/var/log/trafficserver
-ENV TS_USER=trafficserver
+COPY --from=trafficserver /opt/ /opt/
+COPY trafficserver/ip_allow.yaml /opt/etc/trafficserver/ip_allow.yaml
+COPY trafficserver/records.yaml /opt/etc/trafficserver/records.yaml
+COPY trafficserver/remap.config /opt/etc/trafficserver/remap.config
+COPY trafficserver/plugin.config /opt/etc/trafficserver/plugin.config
 EXPOSE 8003
 
 

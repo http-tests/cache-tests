@@ -84,7 +84,12 @@ function test_proxy {
       ;;
   esac
 
-  echo "* ${PKG} $(docker container exec tmp_proxies /usr/bin/apt-cache show ${PKG} | grep Version)"
+  if [[ "${PKG}" == "trafficserver" ]]; then
+    # Built from source, so apt does not know the version.
+    echo "* ${PKG} $(docker container exec tmp_proxies /opt/bin/traffic_server --version 2>&1 | head -n 1)"
+  else
+    echo "* ${PKG} $(docker container exec tmp_proxies /usr/bin/apt-cache show ${PKG} | grep Version)"
+  fi
 
   if [[ -z "${TEST_ID}" ]]; then
     mkdir -p results
