@@ -69,6 +69,7 @@ records:
       when_to_revalidate: 0
       required_headers: 0
       heuristic_min_lifetime: 3600
+      guaranteed_max_lifetime: 2147483647
       heuristic_max_lifetime: 86400
       heuristic_lm_factor: 0.10
 
