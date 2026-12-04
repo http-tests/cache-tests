@@ -1,8 +1,5 @@
 # Docs: https://docs.trafficserver.apache.org/en/latest/admin-guide/files/records.yaml.en.html
 records:
-  admin:
-    user_id: trafficserver
-
   exec_thread:
     autoconfig:
       enabled: 1
