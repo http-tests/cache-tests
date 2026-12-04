@@ -55,13 +55,19 @@ records:
     push_method_enabled: 0
 
     normalize_ae: 1
+    # The stale_response plugin in plugin.config requires the global pool.
+    server_session_sharing:
+      pool: global
+
     cache:
       http: 1
-      ignore_client_cc_max_age: 1
+      ignore_client_cc_max_age: 0
+      ignore_client_no_cache: 0
+      targeted_cache_control_headers: CDN-Cache-Control
       cache_responses_to_cookies: 1
       cache_urls_that_look_dynamic: 1
       when_to_revalidate: 0
-      required_headers: 2
+      required_headers: 0
       heuristic_min_lifetime: 3600
       heuristic_max_lifetime: 86400
       heuristic_lm_factor: 0.10

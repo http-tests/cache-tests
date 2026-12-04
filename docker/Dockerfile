@@ -46,6 +46,7 @@ COPY --from=trafficserver /opt/ /opt/
 COPY trafficserver/ip_allow.yaml /opt/etc/trafficserver/ip_allow.yaml
 COPY trafficserver/records.yaml /opt/etc/trafficserver/records.yaml
 COPY trafficserver/remap.config /opt/etc/trafficserver/remap.config
+COPY trafficserver/plugin.config /opt/etc/trafficserver/plugin.config
 EXPOSE 8003
 
 
