@@ -37,7 +37,7 @@ export default [
     file: 'trafficserver.json',
     name: 'ATS',
     type: 'rev-proxy',
-    version: '9.2.5+ds-1ubuntu2',
+    version: '10.2.1-0',
     link: 'https://github.com/http-tests/cache-tests/wiki/Traffic-Server'
   },
   {
