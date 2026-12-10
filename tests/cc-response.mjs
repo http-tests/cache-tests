@@ -115,7 +115,8 @@ export default
             ['A', '2']
           ],
           expected_type: 'not_cached',
-          setup: true
+          setup: true,
+          pause_after: true
         },
         {
           // only a cache still holding the first response can turn this 304 into a 200
@@ -148,7 +149,8 @@ export default
             ['A', '2']
           ],
           expected_type: 'not_cached',
-          setup: true
+          setup: true,
+          pause_after: true
         },
         {
           // only a cache still holding the first response can turn this 304 into a 200
