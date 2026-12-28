@@ -1,3 +1,5 @@
+import * as templates from './lib/templates.mjs'
+
 export default
 
 {
@@ -94,63 +96,69 @@ export default
       ]
     },
     {
-      name: 'Does HTTP cache use older stored response when newer one came with `Cache-Control: no-store`?',
+      name: 'Does HTTP cache use a stale stored response after revalidating it got a response with `Cache-Control: no-store`?',
       id: 'cc-resp-no-store-old-new',
-      depends_on: ['cc-resp-no-store'],
+      kind: 'check',
+      depends_on: ['cc-resp-no-store', 'conditional-etag-strong-generate'],
       spec_anchors: ['cache-response-directive.no-store'],
       requests: [
-        {
+        templates.becomeStale({
           response_headers: [
-            ['Cache-Control', 'max-age=10000'],
-            ['Expires', 10000],
-            ['Date', 0],
+            ['ETag', '"abcdef"'],
             ['A', '1']
-          ],
-          setup: true,
-          pause_after: true
-        },
+          ]
+        }),
         {
           response_headers: [
             ['Cache-Control', 'no-store'],
             ['Date', 0],
             ['A', '2']
           ],
+          expected_type: 'not_cached',
           setup: true,
           pause_after: true
         },
         {
-          expected_type: 'cached',
+          // only a cache still holding the first response can turn this 304 into a 200
+          response_status: [304, 'Not Modified'],
+          response_headers: [
+            ['ETag', '"abcdef"']
+          ],
+          expected_status: 200,
           expected_response_headers: [['a', '1']]
         }
       ]
     },
     {
-      name: 'Does HTTP cache use older stored response when newer one came with `Cache-Control: no-store, max-age=0`?',
+      name: 'Does HTTP cache use a stale stored response after revalidating it got a response with `Cache-Control: no-store, max-age=0`?',
       id: 'cc-resp-no-store-old-max-age',
-      depends_on: ['cc-resp-no-store'],
+      kind: 'check',
+      depends_on: ['cc-resp-no-store', 'conditional-etag-strong-generate'],
       spec_anchors: ['cache-response-directive.no-store'],
       requests: [
-        {
+        templates.becomeStale({
           response_headers: [
-            ['Cache-Control', 'max-age=10000'],
-            ['Expires', 10000],
-            ['Date', 0],
+            ['ETag', '"abcdef"'],
             ['A', '1']
-          ],
-          setup: true,
-          pause_after: true
-        },
+          ]
+        }),
         {
           response_headers: [
             ['Cache-Control', 'no-store, max-age=0'],
             ['Date', 0],
             ['A', '2']
           ],
+          expected_type: 'not_cached',
           setup: true,
           pause_after: true
         },
         {
-          expected_type: 'cached',
+          // only a cache still holding the first response can turn this 304 into a 200
+          response_status: [304, 'Not Modified'],
+          response_headers: [
+            ['ETag', '"abcdef"']
+          ],
+          expected_status: 200,
           expected_response_headers: [['a', '1']]
         }
       ]
